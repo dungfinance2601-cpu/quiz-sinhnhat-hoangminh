@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Đố Vui Sinh Nhật — Hoàng Minh</title>
+  <style>
+    :root{--bg1:#e3f2fd;--bg2:#fff3e0;--accent:#ff4081}
+    body{font-family:'Fredoka','Comic Sans MS',system-ui; background:linear-gradient(180deg,var(--bg1),#ffeef6);margin:0;padding:28px;display:flex;justify-content:center;align-items:center;min-height:100vh;perspective:1200px}
+    .container{width:100%;max-width:820px}
+    .card{background:#fff;border-radius:24px;padding:26px;border:6px solid #ffd54f;box-shadow:0 18px 50px rgba(16,24,40,0.18);transform:rotateY(-4deg) rotateX(2deg);transform-style:preserve-3d}
+    header{text-align:center}
+    h1{margin:6px 0 6px;font-size:28px;color:var(--accent);text-shadow:2px 2px #ffd3e0}
+    .intro{background:linear-gradient(90deg,#fff8e1,#f0f4ff);padding:14px;border-radius:14px;border:2px dashed #ffd54f;margin-bottom:16px;box-shadow:0 8px 20px rgba(0,0,0,0.06)}
+    label{display:block;margin-bottom:8px;font-weight:700;color:#333}
+    input[type=text]{width:100%;padding:12px;border-radius:12px;border:2px solid #ffd54f;font-size:16px}
+    .q{margin:14px 0;padding:14px;border-radius:16px;background:#fffbe6;border:3px dashed #ffcc80;box-shadow:0 10px 20px rgba(0,0,0,0.06);position:relative}
+    .q img{width:68px;height:68px;position:absolute;right:14px;top:14px}
+    .options{margin-top:10px}
+    .options label{display:block;margin-bottom:6px;cursor:pointer;padding:8px;border-radius:10px;border:2px solid transparent}
+    .options input[type=radio]{margin-right:8px}
+    .btn{display:inline-block;padding:12px 20px;border-radius:18px;background:linear-gradient(45deg,#ff80ab,#ff4081);color:#fff;font-weight:800;border:0;cursor:pointer;font-size:16px;box-shadow:0 12px 30px rgba(255,64,129,0.18)}
+    .results{margin-top:18px}
+    .answer{padding:12px;border-radius:12px;margin-bottom:10px;font-size:15px}
+    .correct{background:linear-gradient(90deg,#e0f7fa,#e8f5e9);border:2px solid #4dd0e1;color:#00695c}
+    .wrong{background:linear-gradient(90deg,#fff3f3,#fff7e6);border:2px solid #ef9a9a;color:#c62828}
+    .summary{margin-top:12px;padding:14px;border-radius:12px;background:#fff3e0;border:2px dashed #ffb74d;text-align:center;font-size:18px;font-weight:800}
+    .ending{margin-top:12px;padding:12px;border-radius:12px;background:linear-gradient(90deg,#e8f5e9,#fff3e0);border:2px solid #c8e6c9;text-align:center;font-size:15px}
+    .confetti-piece{position:fixed;width:10px;height:16px;z-index:9999;pointer-events:none}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <header>
+        <h1>🎂 Chào mừng đến bữa tiệc sinh nhật của Hoàng Minh! 🎈</h1>
+        <div class="intro">Chào bạn! Tên bạn là gì? Hãy cùng chơi trò đố mẹo vui với mình nhé — trả lời xong sẽ có đáp án và tổng kết. Chúc vui!</div>
+      </header>
+
+      <label for="player">Tên của bạn:</label>
+      <input type="text" id="player" placeholder="Nhập tên (ví dụ: An, Bình, Mai)..." />
+
+      <div id="quiz"></div>
+
+      <div style="text-align:center;margin-top:12px">
+        <button id="submitBtn" class="btn">✨ Nộp bài & Xem kết quả ✨</button>
+      </div>
+
+      <div id="results" class="results" aria-live="polite"></div>
+
+      <div id="thankyou" class="ending" style="display:none;">Cảm ơn bạn đã tham gia giải câu đố, chúc bạn luôn học giỏi, vui tươi và luôn hạnh phúc!</div>
+    </div>
+  </div>
+
+  <audio id="cheerSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_7c6d31801e.mp3?filename=kids-cheering-10572.mp3"></audio>
+  <audio id="popSound" src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_1f8b4d4b7f.mp3?filename=pop-1-110568.mp3"></audio>
+
+  <script>
+    const quiz = [
+      {
+        q: '1) Tôi có răng nhưng không thể cắn. Tôi là gì?',
+        a: 'A',
+        options: {A:'Lược', B:'Dao', C:'Cưa'},
+        img: 'https://cdn-icons-png.flaticon.com/512/809/809522.png'
+      },
+      {
+        q: '2) Cái gì càng lấy đi càng to?',
+        a: 'B',
+        options: {A:'Túi', B:'Lỗ', C:'Hang'},
+        img: 'https://cdn-icons-png.flaticon.com/512/616/616408.png'
+      },
+      {
+        q: '3) Cái gì mà lúc nào cũng đến, nhưng không bao giờ đến?',
+        a: 'C',
+        options: {A:'Xe buýt', B:'Tương lai', C:'Ngày mai'},
+        img: 'https://cdn-icons-png.flaticon.com/512/2910/2910768.png'
+      },
+      {
+        q: '4) Cái gì mà bạn càng làm thì nó càng để lại phía sau?',
+        a: 'A',
+        options: {A:'Dấu chân', B:'Bóng', C:'Âm thanh'},
+        img: 'https://cdn-icons-png.flaticon.com/512/616/616408.png'
+      },
+      {
+        q: '5) Cái gì không thể thấy, không thể sờ, không thể ngửi, nhưng ai cũng cần để sống?',
+        a: 'B',
+        options: {A:'Tình bạn', B:'Không khí', C:'Giấc mơ'},
+        img: 'https://cdn-icons-png.flaticon.com/512/414/414974.png'
+      }
+    ];
+
+    const quizDiv = document.getElementById('quiz');
+    const resultsDiv = document.getElementById('results');
+    const cheer = document.getElementById('cheerSound');
+    const pop = document.getElementById('popSound');
+
+    quiz.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'q';
+      let optsHtml = '<div class="options">';
+      for(const [key,val] of Object.entries(item.options)){
+        optsHtml += `<label for="q${idx}${key}"><input id="q${idx}${key}" type="radio" name="q${idx}" value="${key}"> <strong>${key}.</strong> ${val}</label>`;
+      }
+      optsHtml += '</div>';
+      div.innerHTML = `<img src="${item.img}" alt="hint"><strong style="display:block">${item.q}</strong>${optsHtml}`;
+      quizDiv.appendChild(div);
+    });
+
+    function burstConfetti(xCount=40){
+      const colors = ['#ff5252','#ffb142','#ffd32a','#7bed9f','#2ed573','#70a1ff','#a29bfe'];
+      for(let i=0;i<xCount;i++){
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random()*100 + '%';
+        el.style.top = '-10px';
+        el.style.background = colors[Math.floor(Math.random()*colors.length)];
+        el.style.transform = `rotate(${Math.random()*360}deg)`;
+        el.style.opacity = 0.95;
+        el.style.width = (6 + Math.random()*10) + 'px';
+        el.style.height = (10 + Math.random()*12) + 'px';
+        document.body.appendChild(el);
+        const fall = el.animate([
+          {transform: `translateY(0) rotate(0)`, opacity:1},
+          {transform: `translateY(${200 + Math.random()*600}px) rotate(${Math.random()*720}deg)`, opacity:0}
+        ],{duration: 1500 + Math.random()*1200, easing:'cubic-bezier(.2,.6,.2,1)'});
+        fall.onfinish = ()=> el.remove();
+      }
+    }
+
+    document.getElementById('submitBtn').addEventListener('click', async ()=>{
+      resultsDiv.innerHTML = '';
+      document.getElementById('thankyou').style.display = 'none';
+      const player = document.getElementById('player').value.trim();
+      if(!player){ alert('Vui lòng nhập tên trước khi nộp!'); return; }
+
+      let totalCorrect = 0;
+
+      quiz.forEach((item, idx)=>{
+        const chosen = document.querySelector(`input[name=q${idx}]:checked`);
+        const block = document.createElement('div');
+        if(chosen && chosen.value === item.a){
+          totalCorrect++;
+          block.className = 'answer correct';
+          block.innerHTML = `✅ Câu ${idx+1}: Đúng! Bạn chọn: <strong>${item.options[item.a]}</strong>`;
+          setTimeout(()=>{ try{ pop.currentTime=0; pop.play(); }catch(e){} }, 80*idx);
+          setTimeout(()=>{ try{ cheer.currentTime=0; cheer.play(); }catch(e){} }, 250 + 60*idx);
+          setTimeout(()=> burstConfetti(18), 300 + 80*idx);
+        } else {
+          block.className = 'answer wrong';
+          const userPicked = chosen ? item.options[chosen.value] : '<trống>';
+          block.innerHTML = `❌ Câu ${idx+1}: Sai. Bạn chọn: ${userPicked}. Đáp án đúng: <strong>${item.options[item.a]}</strong>`;
+        }
+        resultsDiv.appendChild(block);
+      });
+
+      const summary = document.createElement('div');
+      summary.className = 'summary';
+      summary.innerHTML = `${player}, bạn trả lời đúng <strong>${totalCorrect}/${quiz.length}</strong> câu.`;
+      resultsDiv.appendChild(summary);
+
+      document.getElementById('thankyou').style.display = 'block';
+
+      const SCRIPT_URL = 'YOUR_GOOGLE_SCRIPT_URL_HERE';
+      try{
+        if(SCRIPT_URL && SCRIPT_URL !== 'YOUR_GOOGLE_SCRIPT_URL_HERE'){
+          await fetch(SCRIPT_URL, {method:'POST', body:JSON.stringify({name:player,score:totalCorrect})});
+        }
+      }catch(e){ console.warn('Lưu kết quả thất bại', e); }
+
+      resultsDiv.scrollIntoView({behavior:'smooth'});
+    });
+  </script>
+</body>
+</html>
